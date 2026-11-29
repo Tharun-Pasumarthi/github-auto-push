@@ -90,8 +90,8 @@ class GitEngine:
         *,
         reports_dir_name: str = "reports",
         remote_name: str = "origin",
-        bot_name: str = BOT_NAME,
-        bot_email: str = BOT_EMAIL,
+        bot_name: str | None = None,
+        bot_email: str | None = None,
         allow_local_remote: bool = False,
         max_push_retries: int = 3,
         backoff_base: float = 2.0,
@@ -102,8 +102,16 @@ class GitEngine:
         self.repo_root = repo_root.resolve()
         self.reports_dir_name = reports_dir_name.strip("/\\")
         self.remote_name = remote_name
-        self.bot_name = bot_name
-        self.bot_email = bot_email
+        self.bot_name = (
+            bot_name.strip()
+            if bot_name and bot_name.strip()
+            else (os.getenv("GIT_AUTHOR_NAME") or os.getenv("GIT_USER_NAME") or BOT_NAME).strip()
+        )
+        self.bot_email = (
+            bot_email.strip()
+            if bot_email and bot_email.strip()
+            else (os.getenv("GIT_AUTHOR_EMAIL") or os.getenv("GIT_USER_EMAIL") or BOT_EMAIL).strip()
+        )
         self.allow_local_remote = allow_local_remote
         self.max_push_retries = max(0, max_push_retries)
         self.backoff_base = max(0.0, backoff_base)
@@ -284,7 +292,13 @@ class GitEngine:
             )
 
         commit_subject = f"chore: daily GitHub heartbeat {run_date:%Y-%m-%d}"
-        commit_args = ["commit", "-m", commit_subject]
+        commit_args = [
+            "commit",
+            "-m",
+            commit_subject,
+            "--author",
+            f"{self.bot_name} <{self.bot_email}>",
+        ]
         if summary_body and summary_body.strip():
             commit_args.extend(["-m", summary_body.strip()])
         self._run_git(commit_args)

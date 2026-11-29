@@ -44,6 +44,30 @@ def test_git_engine_commits_only_reports_and_pushes(git_workspace: tuple[Path, P
     assert second.pushed is False
 
 
+def test_git_engine_uses_custom_author_identity_for_contribution_graph(
+    git_workspace: tuple[Path, Path],
+) -> None:
+    local, remote = git_workspace
+    (local / "reports" / "2026-11-29.md").write_text("# Custom Author\n", encoding="utf-8")
+
+    engine = GitEngine(
+        local,
+        allow_local_remote=True,
+        bot_name="Tharun-Pasumarthi",
+        bot_email="tharunplatinum06@gmail.com",
+    )
+    result = engine.commit_and_push_reports(date(2026, 11, 29))
+    assert result.committed is True
+    assert result.pushed is True
+
+    remote_log = run_git(remote, "log", "-1", "--pretty=%s|%an|%ae")
+    assert remote_log == (
+        "chore: daily GitHub heartbeat 2026-11-29|"
+        "Tharun-Pasumarthi|"
+        "tharunplatinum06@gmail.com"
+    )
+
+
 def test_git_engine_refuses_preexisting_staged_non_report_files(
     git_workspace: tuple[Path, Path],
 ) -> None:

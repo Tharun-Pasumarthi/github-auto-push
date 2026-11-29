@@ -106,6 +106,8 @@ def run_scheduler(
     push: bool = False,
     force_report_update: bool = False,
     target_branch: str | None = None,
+    author_name: str | None = None,
+    author_email: str | None = None,
     now_ist: datetime | None = None,
     verbose: bool = False,
     env: Mapping[str, str] | None = None,
@@ -208,12 +210,25 @@ def run_scheduler(
         elif repo_config is not None:
             logger.info("No enabled repositories configured; generating central heartbeat only.")
 
+        effective_author_name = (
+            author_name
+            or effective_env.get("GIT_AUTHOR_NAME")
+            or effective_env.get("GIT_USER_NAME")
+        )
+        effective_author_email = (
+            author_email
+            or effective_env.get("GIT_AUTHOR_EMAIL")
+            or effective_env.get("GIT_USER_EMAIL")
+        )
+
         git_engine = (
             git_engine_factory(repo_root, logger)
             if git_engine_factory is not None
             else GitEngine(
                 repo_root,
                 reports_dir_name=reports_dir.name,
+                bot_name=effective_author_name,
+                bot_email=effective_author_email,
                 logger=logger,
             )
         )
@@ -331,6 +346,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional target branch name for central push (defaults to GITHUB_REF_NAME or HEAD).",
     )
     parser.add_argument(
+        "--author-name",
+        default=None,
+        help="Git commit author name (defaults to GIT_AUTHOR_NAME env or github-actions[bot]).",
+    )
+    parser.add_argument(
+        "--author-email",
+        default=None,
+        help="Git commit author email (defaults to GIT_AUTHOR_EMAIL env or github-actions bot email).",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Enable debug logging.",
@@ -349,6 +374,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         push=args.push,
         force_report_update=args.force_report_update,
         target_branch=args.branch,
+        author_name=args.author_name,
+        author_email=args.author_email,
         verbose=args.verbose,
     )
     return outcome.exit_code
