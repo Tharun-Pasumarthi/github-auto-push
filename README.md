@@ -163,7 +163,7 @@ Open your central `github-auto-push` repository on GitHub and navigate to **Sett
 - **Fallback:** If `CENTRAL_PUSH_TOKEN` is not configured, the workflow safely falls back to `${{ secrets.GITHUB_TOKEN }}`.
 
 ### C. `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL` (Personal Contribution Graph Attribution)
-- By default, the workflow commits as `Tharun-Pasumarthi <185629984+Tharun-Pasumarthi@users.noreply.github.com>` so daily commits are attributed to your personal GitHub profile and turn your contribution heat map green.
+- By default, the workflow commits as `Tharun-Pasumarthi <tharunplatinum06@gmail.com>` (profile: [https://github.com/Tharun-Pasumarthi](https://github.com/Tharun-Pasumarthi)) so daily commits are attributed to your personal GitHub profile and turn your contribution heat map green.
 - If desired, you can override these values by setting repository secrets `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL`.
 
 Never commit tokens or secrets into `config/repositories.json`, source files, reports, or logs.

@@ -14,7 +14,7 @@ from pathlib import Path
 from .security import redact_secrets, sanitize_git_env, validate_central_remote_url
 
 DEFAULT_AUTHOR_NAME = "Tharun-Pasumarthi"
-DEFAULT_AUTHOR_EMAIL = "185629984+Tharun-Pasumarthi@users.noreply.github.com"
+DEFAULT_AUTHOR_EMAIL = "tharunplatinum06@gmail.com"
 BOT_NAME = DEFAULT_AUTHOR_NAME
 BOT_EMAIL = DEFAULT_AUTHOR_EMAIL
 

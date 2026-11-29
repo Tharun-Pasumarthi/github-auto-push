@@ -32,7 +32,7 @@ def test_git_engine_commits_only_reports_and_pushes(git_workspace: tuple[Path, P
     assert remote_log == (
         "chore: daily GitHub heartbeat 2026-11-12|"
         "Tharun-Pasumarthi|"
-        "185629984+Tharun-Pasumarthi@users.noreply.github.com"
+        "tharunplatinum06@gmail.com"
     )
     remote_tree = run_git(remote, "ls-tree", "-r", "--name-only", "main")
     assert "reports/2026-11-12.md" in remote_tree

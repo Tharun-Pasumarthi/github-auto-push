@@ -361,7 +361,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--author-email",
         default=None,
-        help="Git commit author email (defaults to GIT_AUTHOR_EMAIL env or 185629984+Tharun-Pasumarthi@users.noreply.github.com).",
+        help="Git commit author email (defaults to GIT_AUTHOR_EMAIL env or tharunplatinum06@gmail.com).",
     )
     parser.add_argument(
         "--verbose",
