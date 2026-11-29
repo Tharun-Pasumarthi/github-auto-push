@@ -13,8 +13,10 @@ from pathlib import Path
 
 from .security import redact_secrets, sanitize_git_env, validate_central_remote_url
 
-BOT_NAME = "github-actions[bot]"
-BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
+DEFAULT_AUTHOR_NAME = "Tharun-Pasumarthi"
+DEFAULT_AUTHOR_EMAIL = "185629984+Tharun-Pasumarthi@users.noreply.github.com"
+BOT_NAME = DEFAULT_AUTHOR_NAME
+BOT_EMAIL = DEFAULT_AUTHOR_EMAIL
 
 _REJECTION_PATTERNS = (
     "rejected",
@@ -105,12 +107,12 @@ class GitEngine:
         self.bot_name = (
             bot_name.strip()
             if bot_name and bot_name.strip()
-            else (os.getenv("GIT_AUTHOR_NAME") or os.getenv("GIT_USER_NAME") or BOT_NAME).strip()
+            else (os.getenv("GIT_AUTHOR_NAME") or os.getenv("GIT_USER_NAME") or DEFAULT_AUTHOR_NAME).strip()
         )
         self.bot_email = (
             bot_email.strip()
             if bot_email and bot_email.strip()
-            else (os.getenv("GIT_AUTHOR_EMAIL") or os.getenv("GIT_USER_EMAIL") or BOT_EMAIL).strip()
+            else (os.getenv("GIT_AUTHOR_EMAIL") or os.getenv("GIT_USER_EMAIL") or DEFAULT_AUTHOR_EMAIL).strip()
         )
         self.allow_local_remote = allow_local_remote
         self.max_push_retries = max(0, max_push_retries)

@@ -36,6 +36,17 @@ def test_redact_secrets_scrubs_tokens_headers_and_urls() -> None:
     assert redacted.count("***REDACTED***") >= 4
 
 
+def test_redact_secrets_covers_central_push_token_from_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    token = "my_custom_central_push_token_9999"
+    monkeypatch.setenv("CENTRAL_PUSH_TOKEN", token)
+    raw = f"Git push authenticated using {token} to remote."
+    redacted = redact_secrets(raw)
+    assert token not in redacted
+    assert "***REDACTED***" in redacted
+
+
 def test_validate_https_url_enforces_https_host_and_no_credentials() -> None:
     assert (
         validate_https_url("https://api.github.com/", allowed_hosts={"api.github.com"})

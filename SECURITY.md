@@ -4,9 +4,9 @@
 
 The **GitHub Auto-Push Scheduler** enforces strict separation between **central heartbeat writes** and **monitored repository reads**:
 
-1. **Central Repository Write Credential (`GITHUB_TOKEN`)**
-   - Provided automatically by GitHub Actions per job run.
-   - Scoped exclusively to the central `github-auto-push` repository.
+1. **Central Repository Write Credential (`CENTRAL_PUSH_TOKEN` / `GITHUB_TOKEN`)**
+   - Uses `CENTRAL_PUSH_TOKEN` (an optional repository secret with a fine-grained Personal Access Token scoped strictly with `Contents: Read and write` to `github-auto-push`) to prevent GitHub's automatic 60-day cron inactivity pause.
+   - Safely falls back to GitHub Actions' default `GITHUB_TOKEN` if `CENTRAL_PUSH_TOKEN` is not configured.
    - Explicitly restricted in `.github/workflows/daily-sync.yml` to `permissions: contents: write` (all other scopes are denied).
    - Used by `actions/checkout` and `src/git_engine.py` exclusively to push `reports/YYYY-MM-DD.md` to `origin`.
 

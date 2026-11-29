@@ -1,6 +1,6 @@
 # GitHub Auto-Push Scheduler
 
-A production-ready, cloud-scheduled **GitHub Auto-Push Scheduler** powered by GitHub Actions and Python 3.12+. It monitors multiple configured GitHub repositories in strict read-only mode every day at **8:30 PM IST (15:00 UTC)** and guarantees a daily heartbeat report commit and push to this central `github-auto-push` repository.
+A production-ready, cloud-scheduled **GitHub Auto-Push Scheduler** powered by GitHub Actions and Python 3.12+. It monitors multiple configured GitHub repositories in strict read-only mode every day at **4:26 PM IST (10:56 UTC)** and guarantees a daily heartbeat report commit and push to this central `github-auto-push` repository.
 
 ---
 
@@ -27,7 +27,7 @@ A production-ready, cloud-scheduled **GitHub Auto-Push Scheduler** powered by Gi
 | Orchestrator | `src/scheduler.py` | Coordinates config loading, monitoring, reporting, central Git push, and exit status |
 | Config Manager | `src/repository_manager.py` | Parses and validates `config/repositories.json` |
 | API Client | `src/github_client.py` | HTTPS-only, read-only `GET` checks with timeouts and bounded exponential backoff retries |
-| Git Engine | `src/git_engine.py` | Configures `github-actions[bot]`, stages `reports/` only, verifies central remote, commits & pushes without `--force` |
+| Git Engine | `src/git_engine.py` | Configures personal author identity (`Tharun-Pasumarthi`), stages `reports/` only, verifies central remote, commits & pushes without `--force` |
 | Report Generator | `src/report_generator.py` | Renders IST Markdown reports and prevents redundant same-day rewrites |
 | Security Layer | `src/security.py` | Token separation, HTTPS & input validation, remote verification, secret redaction |
 | Logging | `src/logger.py` | IST-timestamped console and `logs/heartbeat-YYYY-MM-DD.log` output with secret-redacting filter/formatter |
@@ -41,7 +41,7 @@ github-auto-push/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml                # Read-only pytest CI on code/config changes
-│       └── daily-sync.yml        # Daily 8:30 PM IST (15:00 UTC) heartbeat workflow
+│       └── daily-sync.yml        # Daily 4:26 PM IST (10:56 UTC) heartbeat workflow
 ├── config/
 │   └── repositories.json         # Monitored repository list
 ├── logs/                         # Runtime diagnostic logs (gitignored; uploaded as Actions artifacts)
@@ -146,20 +146,33 @@ For **private** monitored repositories, create a **Fine-grained Personal Access 
 
 ## 9. Configuring GitHub Actions Secrets
 
-1. Open your central `github-auto-push` repository on GitHub.
-2. Go to **Settings → Secrets and variables → Actions**.
-3. Click **New repository secret**.
-4. Name: `REPOSITORY_READ_TOKEN`
-5. Value: Paste your read-only fine-grained token.
-6. Click **Add secret**.
+Open your central `github-auto-push` repository on GitHub and navigate to **Settings → Secrets and variables → Actions → New repository secret**.
 
-Never commit tokens into `config/repositories.json`, source files, reports, or logs.
+### A. `REPOSITORY_READ_TOKEN` (For Private Monitored Repositories)
+- Paste your read-only fine-grained token created in Section 8.
+- For public repositories only, this secret is optional (the workflow falls back to the default `GITHUB_TOKEN`).
+
+### B. `CENTRAL_PUSH_TOKEN` (Prevents GitHub's 60-Day Cron Inactivity Pause)
+- **Why it matters:** GitHub automatically disables scheduled `cron` workflows after 60 days of repository inactivity if automated pushes only use GitHub Actions' built-in `GITHUB_TOKEN`.
+- **How to configure:**
+  1. Go to GitHub **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+  2. Name: `github-auto-push-central-writer`.
+  3. Under **Repository access**, select **Only select repositories** and pick `github-auto-push`.
+  4. Under **Repository permissions**, set **Contents: Read and write**.
+  5. Add the generated token as repository secret `CENTRAL_PUSH_TOKEN`.
+- **Fallback:** If `CENTRAL_PUSH_TOKEN` is not configured, the workflow safely falls back to `${{ secrets.GITHUB_TOKEN }}`.
+
+### C. `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL` (Personal Contribution Graph Attribution)
+- By default, the workflow commits as `Tharun-Pasumarthi <185629984+Tharun-Pasumarthi@users.noreply.github.com>` so daily commits are attributed to your personal GitHub profile and turn your contribution heat map green.
+- If desired, you can override these values by setting repository secrets `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL`.
+
+Never commit tokens or secrets into `config/repositories.json`, source files, reports, or logs.
 
 ---
 
 ## 10. Enabling Workflow Write Permissions
 
-The central workflow uses the built-in `GITHUB_TOKEN` (never `REPOSITORY_READ_TOKEN`) to commit and push `reports/YYYY-MM-DD.md` back to `github-auto-push`.
+The central workflow requires write permissions to commit and push `reports/YYYY-MM-DD.md` back to `github-auto-push`.
 
 1. In `github-auto-push`, open **Settings → Actions → General**.
 2. Scroll to **Workflow permissions**.
@@ -184,7 +197,7 @@ The central workflow uses the built-in `GITHUB_TOKEN` (never `REPOSITORY_READ_TO
 
 After the workflow succeeds:
 
-1. Check the repository's commit history for a commit authored by `github-actions[bot]`:
+1. Check the repository's commit history for a commit authored by your personal GitHub account (`Tharun-Pasumarthi`):
    `chore: daily GitHub heartbeat YYYY-MM-DD`
 2. Open `reports/YYYY-MM-DD.md` and verify:
    - Date and execution time in IST (`Asia/Kolkata`).

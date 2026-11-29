@@ -39,10 +39,18 @@ def test_daily_sync_workflow_schedule_security_and_pins() -> None:
     for ref in uses_values:
         assert SHA_USES_RE.match(ref), f"Action reference is not pinned to a 40-char SHA: {ref}"
 
+    checkout_step = next(s for s in steps if "checkout" in s.get("uses", "").lower())
+    checkout_token = checkout_step.get("with", {}).get("token", "")
+    assert "CENTRAL_PUSH_TOKEN" in checkout_token
+    assert "GITHUB_TOKEN" in checkout_token
+
     run_step = next(s for s in steps if "run" in s and "src.scheduler" in s["run"])
     assert "--push" in run_step["run"]
     assert "REPOSITORY_READ_TOKEN" in run_step["env"]
     assert "GITHUB_TOKEN" in run_step["env"]
+    assert "CENTRAL_PUSH_TOKEN" in run_step["env"]
+    assert "GIT_AUTHOR_NAME" in run_step["env"]
+    assert "GIT_AUTHOR_EMAIL" in run_step["env"]
 
     upload_step = next(s for s in steps if "upload-artifact" in s.get("uses", ""))
     assert upload_step["if"] == "always()"

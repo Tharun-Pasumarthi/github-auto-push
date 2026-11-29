@@ -16,7 +16,13 @@ from zoneinfo import ZoneInfo
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.git_engine import GitEngine, GitEngineError, GitRunResult
+from src.git_engine import (
+    DEFAULT_AUTHOR_EMAIL,
+    DEFAULT_AUTHOR_NAME,
+    GitEngine,
+    GitEngineError,
+    GitRunResult,
+)
 from src.github_client import CheckStatus, GitHubClient, RepositoryCheckResult
 from src.logger import close_logger_handlers, configure_logger
 from src.report_generator import ReportData, ReportWriteOutcome, write_daily_report
@@ -46,7 +52,7 @@ class SchedulerOutcome:
 
 def _collect_env_secrets(env: Mapping[str, str]) -> tuple[str, ...]:
     candidates = []
-    for key in ("REPOSITORY_READ_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"):
+    for key in ("REPOSITORY_READ_TOKEN", "GITHUB_TOKEN", "GH_TOKEN", "CENTRAL_PUSH_TOKEN"):
         value = (env.get(key) or "").strip()
         if value:
             candidates.append(value)
@@ -214,11 +220,13 @@ def run_scheduler(
             author_name
             or effective_env.get("GIT_AUTHOR_NAME")
             or effective_env.get("GIT_USER_NAME")
+            or DEFAULT_AUTHOR_NAME
         )
         effective_author_email = (
             author_email
             or effective_env.get("GIT_AUTHOR_EMAIL")
             or effective_env.get("GIT_USER_EMAIL")
+            or DEFAULT_AUTHOR_EMAIL
         )
 
         git_engine = (
@@ -348,12 +356,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--author-name",
         default=None,
-        help="Git commit author name (defaults to GIT_AUTHOR_NAME env or github-actions[bot]).",
+        help="Git commit author name (defaults to GIT_AUTHOR_NAME env or Tharun-Pasumarthi).",
     )
     parser.add_argument(
         "--author-email",
         default=None,
-        help="Git commit author email (defaults to GIT_AUTHOR_EMAIL env or github-actions bot email).",
+        help="Git commit author email (defaults to GIT_AUTHOR_EMAIL env or 185629984+Tharun-Pasumarthi@users.noreply.github.com).",
     )
     parser.add_argument(
         "--verbose",

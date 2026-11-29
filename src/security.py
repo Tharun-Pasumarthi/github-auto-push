@@ -11,6 +11,13 @@ DEFAULT_API_BASE = "https://api.github.com"
 GITHUB_HOST = "github.com"
 TOKEN_ENV_PRIMARY = "REPOSITORY_READ_TOKEN"
 TOKEN_ENV_FALLBACK = "GITHUB_TOKEN"
+TOKEN_ENV_CENTRAL_PUSH = "CENTRAL_PUSH_TOKEN"
+KNOWN_SECRET_ENV_KEYS = (
+    TOKEN_ENV_PRIMARY,
+    TOKEN_ENV_FALLBACK,
+    TOKEN_ENV_CENTRAL_PUSH,
+    "GH_TOKEN",
+)
 
 _OWNER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,38}$")
 _REPO_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
@@ -37,7 +44,12 @@ def redact_secrets(text: str, extra_secrets: Iterable[str] = ()) -> str:
         return text
 
     sanitized = text
-    for secret in extra_secrets:
+    combined_secrets = list(extra_secrets)
+    push_token = os.getenv(TOKEN_ENV_CENTRAL_PUSH)
+    if push_token:
+        combined_secrets.append(push_token)
+
+    for secret in combined_secrets:
         if not secret or len(secret.strip()) < 4:
             continue
         cleaned = secret.strip()

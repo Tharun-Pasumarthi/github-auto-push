@@ -31,8 +31,8 @@ def test_git_engine_commits_only_reports_and_pushes(git_workspace: tuple[Path, P
     remote_log = run_git(remote, "log", "-1", "--pretty=%s|%an|%ae")
     assert remote_log == (
         "chore: daily GitHub heartbeat 2026-11-12|"
-        "github-actions[bot]|"
-        "41898282+github-actions[bot]@users.noreply.github.com"
+        "Tharun-Pasumarthi|"
+        "185629984+Tharun-Pasumarthi@users.noreply.github.com"
     )
     remote_tree = run_git(remote, "ls-tree", "-r", "--name-only", "main")
     assert "reports/2026-11-12.md" in remote_tree
@@ -65,6 +65,28 @@ def test_git_engine_uses_custom_author_identity_for_contribution_graph(
         "chore: daily GitHub heartbeat 2026-11-29|"
         "Tharun-Pasumarthi|"
         "tharunplatinum06@gmail.com"
+    )
+
+
+def test_git_engine_uses_env_author_identity_override(
+    git_workspace: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    local, remote = git_workspace
+    monkeypatch.setenv("GIT_AUTHOR_NAME", "Custom Author")
+    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "custom@example.com")
+    (local / "reports" / "2026-11-30.md").write_text("# Env Author\n", encoding="utf-8")
+
+    engine = GitEngine(local, allow_local_remote=True)
+    result = engine.commit_and_push_reports(date(2026, 11, 30))
+    assert result.committed is True
+    assert result.pushed is True
+
+    remote_log = run_git(remote, "log", "-1", "--pretty=%s|%an|%ae")
+    assert remote_log == (
+        "chore: daily GitHub heartbeat 2026-11-30|"
+        "Custom Author|"
+        "custom@example.com"
     )
 
 
